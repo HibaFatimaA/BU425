@@ -1,0 +1,181 @@
+---
+title: "BU425 Assignment 1 - Logistic Regression Classification"
+author: "Hiba Fatima (ID: 210406550)"
+date: "Winter 2026 - "
+output: word_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = TRUE, message = FALSE)
+```
+
+# 1. Dataset Description
+
+The dataset used in this assignment is the **Advertisement Click on Ad** dataset obtained from Kaggle:
+
+https://www.kaggle.com/datasets/gabrielsantello/advertisement-click-on-ad
+
+This dataset contains information about users and whether they clicked on an online advertisement. The objective is to predict user click behavior using demographic and behavioral variables.
+
+## Dataset Size
+
+The dataset contains 1,000 observations and 10 variables.
+
+## Variables
+
+The full dataset includes the following variables:
+
+- Daily Time Spent on Site (numeric) – Average time (minutes) spent on the website per day
+- Age (numeric) – Age of the user in years
+- Area Income (numeric) – Average income of the user's geographic area
+- Daily Internet Usage (numeric) – Average minutes spent online per day
+- Ad Topic Line (character) – Headline of the advertisement
+- City (character) – User's city
+- Male (numeric/binary) – 1 = Male, 0 = Female
+- Country (character) – User's country
+- Timestamp (character/date-time) – Time of interaction
+- Clicked on Ad (binary) – Target variable (1 = Clicked, 0 = Did Not Click)
+
+## Target Variable
+
+The target variable for logistic regression is:
+
+Clicked on Ad
+
+This is a binary variable and makes the dataset suitable for logistic regression classification.
+
+## Input Variables Used in the Model
+
+For this model, the following numerical predictors were selected:
+
+- Daily Time Spent on Site
+- Age
+- Area Income
+- Daily Internet Usage
+- Male
+
+These variables were selected because they are quantitative and directly related to user behavior.
+
+## Sample of First Few Rows
+
+```{r}
+advertising <- read.csv("../data/advertising.csv")
+head(advertising)
+```
+
+# 2. Logistic Regression Pipeline
+
+The logistic regression pipeline consists of the following steps:
+
+## Step 1: Data Loading
+
+The dataset was loaded into R using the `read.csv()` function.
+
+## Step 2: Variable Selection
+
+Only relevant numerical predictors and the binary target variable were selected for modeling.
+
+## Step 3: Target Conversion
+
+The target variable (Clicked on Ad) was converted into a factor variable with levels 0 and 1, as logistic regression in R expects a categorical response.
+
+## Step 4: Train-Test Split
+
+The dataset was randomly divided into:
+
+- 70% Training Data  
+- 30% Testing Data  
+
+A random seed was set to ensure reproducibility.
+
+## Step 5: Model Training
+
+A logistic regression model was trained using the `glm()` function with:
+
+family = binomial
+
+This specifies that the model performs logistic regression. The model estimates the probability that a user clicks on an advertisement.
+
+### Model Summary Output
+
+The summary of the fitted logistic regression model is shown below:
+
+![](../screenshots/model_summary.png)
+
+## Step 6: Prediction
+
+Predicted probabilities were generated on the test dataset using:
+
+type = "response"
+
+This returns predicted probabilities between 0 and 1.
+
+### Predicted Probability Visualization
+
+The following plot shows predicted probabilities for each observation in the test dataset. Red points represent users who clicked the ad, and blue points represent users who did not.
+
+![](../screenshots/logisticregressionplot.png)
+
+## Step 7: Classification
+
+Predicted probabilities were converted into binary class labels using a threshold of 0.5.
+
+If probability > 0.5 → Click  
+Otherwise → No Click  
+
+## Step 8: Model Evaluation
+
+Model performance was evaluated using:
+
+- Confusion Matrix  
+- Accuracy  
+
+These metrics assess how well the model performs on unseen data.
+
+# 3. Model Evaluation
+
+## Confusion Matrix Interpretation
+
+The confusion matrix compares predicted classifications to actual outcomes.
+
+### Confusion Matrix Output
+
+![](../screenshots/confusion_matrix.png)
+
+From the results:
+
+- True Negatives: 152  
+- True Positives: 139  
+- False Positives: 2  
+- False Negatives: 7  
+
+This indicates that the model correctly classified the majority of observations.
+
+## Accuracy
+
+Accuracy was calculated as:
+
+Accuracy = (Correct Predictions) / (Total Predictions)
+
+The model achieved an accuracy of approximately 97%.
+
+### Accuracy Output
+
+![](../screenshots/classification_accuracy.png)
+
+
+## Model Validity for Production
+
+The model was evaluated using unseen test data, ensuring that the performance metric reflects generalization ability.
+
+Low false positive and false negative rates indicate minimal misclassification risk.
+
+Given the high accuracy and strong confusion matrix results, the model shows strong predictive performance and could reasonably be deployed in a production advertising system to predict user click behavior. However, in real-world deployment, there must be a lot more validation such as cross-validation and monitoring over some time is what I would recommend.
+
+# 4. Prediction on New Customer
+
+A prediction was generated for a hypothetical new customer using the trained model.
+
+![](../screenshots/new_customer_prediction.png)
+
+The predicted probability of clicking was approximately 0.228, which is below the 0.5 threshold. Therefore, the model classifies this customer as **No Click**.
